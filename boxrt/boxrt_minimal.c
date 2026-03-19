@@ -15,13 +15,17 @@
 //
 
 #include <stdlib.h>
+#include <stdint.h>
 
 #define LFI_SYS_exit  93
 #define LFI_SYS_brk   214
 #define LFI_SYS_pause 1024
 
-// Abort just calls exit(1) for now
-void abort()
+uintptr_t __stack_chk_guard = 0;
+
+// LFI_crash just calls exit(1) for now
+__always_inline __noreturn static inline void
+lfi_crash(void)
 {
     asm volatile (
         "mov x0, #1\n"
@@ -34,7 +38,19 @@ void abort()
     __builtin_unreachable();
 }
 
-__attribute__((noreturn)) static void
+void
+abort(void)
+{
+    lfi_crash();
+}
+
+__noreturn void
+__stack_chk_fail(void)
+{
+    lfi_crash();
+}
+
+__noreturn static void
 lfi_pause(void)
 {
     asm volatile (
@@ -44,8 +60,7 @@ lfi_pause(void)
         : "i"(LFI_SYS_pause)
         : "x8"
     );
-    while (1) {
-    }
+    __builtin_unreachable();
 }
 
 void *
@@ -109,7 +124,8 @@ _lfi_ret(void)
     );
 }
 
-void runtime_main(void)
+void
+runtime_main(void)
 {
     lfi_pause();
 }
