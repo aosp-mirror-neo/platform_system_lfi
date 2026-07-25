@@ -30,19 +30,8 @@ license {
 }
 
 cc_defaults {
-    name: "system_lfi_defaults",
+    name: "lfi_arch_defaults",
     lfi_supported: true,
-    stl: "none",
-    system_shared_libs: [],
-    nocrt: true,
-    min_sdk_version: "apex_inherit",
-    apex_available: [
-        "com.android.media.swcodec",
-    ],
-    static_libs: [
-        "libc_lfi",
-        "libm_lfi",
-    ],
     arch: {
         arm: {
             enabled: false,
@@ -57,4 +46,20 @@ cc_defaults {
             enabled: false,
         },
     },
+}
+
+cc_defaults {
+    name: "system_lfi_defaults",
+    defaults: ["lfi_arch_defaults"],
+    stl: "none",
+    system_shared_libs: [],
+    nocrt: true,
+    min_sdk_version: "apex_inherit",
+    apex_available: [
+        "com.android.media.swcodec",
+    ],
+    static_libs: [
+        "libc_lfi",
+        "libm_lfi",
+    ],
 }

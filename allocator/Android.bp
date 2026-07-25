@@ -30,6 +30,7 @@ cc_library_static {
     ],
     visibility: [
         "//external/libopus:__subpackages__",
+        "//external/aac/xhe-aac:__subpackages__",
         "//build/soong:__subpackages__",
     ],
 }
